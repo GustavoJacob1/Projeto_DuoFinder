@@ -236,38 +236,52 @@
             } else if (termos == false) {
                 div_mensagem.innerHTML = 'Aceite os termos de uso para continuar.';
             } else {
+                // No banco a coluna mostrar_discord guarda 'sim' ou 'nao', então o true/false vira texto
                 let mostrarDiscordTexto = 'nao';
 
                 if (mostrarDiscord) {
                     mostrarDiscordTexto = 'sim';
                 }
 
+                // fetch: faz uma requisição para a API do servidor Node sem recarregar a página
+                // "/usuarios/cadastrar": app.js manda para src/routes/usuarios.js, que chama usuarioController.cadastrar
                 fetch("/usuarios/cadastrar", {
+                    // POST: método usado para ENVIAR dados e CRIAR um registro no banco
                     method: "POST",
+                    // headers: informações extras da requisição
                     headers: {
+                        // Avisa o servidor que o corpo está em JSON (o express.json() lê e cria o req.body)
                         "Content-Type": "application/json"
                     },
+                    // body: os dados enviados. JSON.stringify transforma o objeto em texto JSON
                     body: JSON.stringify({
+                        // O nome da esquerda é o que o controller lê: req.body.nickServer
                         nickServer: nick,
                         emailServer: email,
                         senhaServer: senha,
                         eloServer: elo,
+                        // Vai a sigla ('BRZ'). O model troca pelo id da região com um SELECT dentro do INSERT
                         regiaoServer: regiao,
+                        // O vetor vira texto 'Hattori,Orion,Kor'. O model separa com split(',') e grava em usuario_lenda
                         lendasServer: lendas.join(','),
                         discordServer: discord,
                         mostrarDiscordServer: mostrarDiscordTexto,
                         horarioServer: horario
                     })
+                // .then: roda quando o servidor responde (o fetch é assíncrono e devolve uma Promise)
                 }).then(function (resposta) {
+                    // resposta.ok é true quando o status é 200 a 299 (o controller respondeu res.json)
                     if (resposta.ok) {
                         div_mensagem.innerHTML = 'Conta criada! Redirecionando para a tela de login...';
 
+                        // Espera 2 segundos (2000 ms) e vai para a tela de login
                         setTimeout(function () {
                             window.location = "login.html";
                         }, 2000);
                     } else {
-                        // Lê o erro que o banco mandou para mostrar a mensagem certa
+                        // Status de erro (400 ou 500): resposta.text() lê a mensagem que o controller mandou (erro.sqlMessage)
                         resposta.text().then(function (erro) {
+                            // 'Duplicate' vem do MySQL quando o e-mail já existe (a coluna email é UNIQUE)
                             if (erro.includes('Duplicate')) {
                                 div_mensagem.innerHTML = 'Esse e-mail já está cadastrado.';
                             } else {
@@ -275,6 +289,7 @@
                             }
                         });
                     }
+                // .catch: só roda quando nem deu para falar com o servidor (servidor desligado ou sem rede)
                 }).catch(function () {
                     div_mensagem.innerHTML = 'Não foi possível conectar ao servidor.';
                 });

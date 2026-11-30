@@ -167,8 +167,14 @@
         Chart.defaults.font.size = 13;
 
         function carregarJogadores() {
+            // fetch sem method: o padrão é GET, usado para BUSCAR dados (não manda body)
+            // `/usuarios/listar/${meuId}`: o id de quem está logado vai na URL e o controller lê com req.params.idUsuario
+            // O model faz SELECT ... WHERE u.id <> meuId, então a lista vem com todos os jogadores, menos você
+            // Os gráficos são montados a partir dessa lista
             fetch(`/usuarios/listar/${meuId}`).then(function (resposta) {
+                // resposta.ok é true quando o status é 200 a 299 (o controller respondeu res.status(200).json)
                 if (resposta.ok) {
+                    // resposta.json(): transforma o texto JSON da resposta em um vetor de jogadores
                     resposta.json().then(function (lista) {
                         // No banco as Lendas vêm como texto ('Hattori,Orion,Kor').
                         // O split transforma em vetor: ['Hattori', 'Orion', 'Kor']
@@ -180,8 +186,10 @@
                         atualizarDashboard();
                     });
                 } else {
+                    // Status 500: o SELECT deu erro no banco
                     alert('Não foi possível carregar os dados do dashboard.');
                 }
+            // .catch: só roda quando nem deu para falar com o servidor (servidor desligado ou sem rede)
             }).catch(function () {
                 alert('Não foi possível conectar ao servidor.');
             });

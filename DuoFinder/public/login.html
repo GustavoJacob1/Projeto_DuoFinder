@@ -101,18 +101,31 @@
             } else if (email.includes('@') == false) {
                 div_mensagem.innerHTML = 'Digite um e-mail válido.';
             } else {
+                // fetch: faz uma requisição para a API do servidor Node sem recarregar a página
+                // "/usuarios/autenticar": app.js manda para src/routes/usuarios.js, que chama usuarioController.autenticar
                 fetch("/usuarios/autenticar", {
+                    // POST: a senha vai no corpo da requisição e não aparece na URL (com GET ela ficaria visível)
                     method: "POST",
+                    // headers: informações extras da requisição
                     headers: {
+                        // Avisa o servidor que o corpo está em JSON (o express.json() lê e cria o req.body)
                         "Content-Type": "application/json"
                     },
+                    // body: os dados enviados. JSON.stringify transforma o objeto em texto JSON
                     body: JSON.stringify({
+                        // O controller lê req.body.emailServer e req.body.senhaServer
+                        // e o model faz um SELECT ... WHERE email = ... AND senha = ...
                         emailServer: email,
                         senhaServer: senha
                     })
+                // .then: roda quando o servidor responde (o fetch é assíncrono e devolve uma Promise)
                 }).then(function (resposta) {
+                    // resposta.ok é true quando o status é 200 a 299 (o SELECT achou 1 jogador com esse e-mail e senha)
                     if (resposta.ok) {
+                        // resposta.json(): lê o corpo da resposta e transforma o texto JSON em objeto JavaScript
                         resposta.json().then(function (usuario) {
+                            // localStorage: guarda os dados do jogador no navegador para as outras páginas usarem
+                            // (é assim que o site "lembra" quem está logado)
                             localStorage.ID_USUARIO = usuario.id;
                             localStorage.EMAIL_USUARIO = usuario.email;
                             localStorage.NICK_USUARIO = usuario.nick;
@@ -131,8 +144,10 @@
                             }, 1000);
                         });
                     } else {
+                        // Status 403: o controller não achou nenhum jogador com esse e-mail e senha
                         div_mensagem.innerHTML = 'E-mail ou senha incorretos.';
                     }
+                // .catch: só roda quando nem deu para falar com o servidor (servidor desligado ou sem rede)
                 }).catch(function () {
                     div_mensagem.innerHTML = 'Não foi possível conectar ao servidor.';
                 });

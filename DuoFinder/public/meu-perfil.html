@@ -299,24 +299,36 @@
             } else if (lendas.length == 0) {
                 div_mensagem.innerHTML = 'Escolha pelo menos 1 Lenda favorita.';
             } else {
+                // fetch: faz uma requisição para a API do servidor Node sem recarregar a página
+                // `/usuarios/editar/${id}`: o id de quem está logado vai na URL e o controller lê com req.params.idUsuario
                 fetch(`/usuarios/editar/${localStorage.ID_USUARIO}`, {
+                    // PUT: método usado para ATUALIZAR um registro que já existe (vira um UPDATE no banco)
                     method: "PUT",
+                    // headers: informações extras da requisição
                     headers: {
+                        // Avisa o servidor que o corpo está em JSON (o express.json() lê e cria o req.body)
                         "Content-Type": "application/json"
                     },
+                    // body: os dados novos. JSON.stringify transforma o objeto em texto JSON
                     body: JSON.stringify({
+                        // O nome da esquerda é o que o controller lê: req.body.nickServer
                         nickServer: nick,
                         emailServer: email,
                         eloServer: elo,
+                        // Vai a sigla ('BRZ'). O model troca pelo id da região com um SELECT dentro do UPDATE
                         regiaoServer: regiao,
+                        // O controller apaga as Lendas antigas (DELETE em usuario_lenda) e grava estas (INSERT)
                         lendasServer: lendas.join(','),
                         discordServer: discord,
                         mostrarDiscordServer: mostrarDiscordTexto,
                         horarioServer: horario,
                         bioServer: bio
                     })
+                // .then: roda quando o servidor responde (o fetch é assíncrono e devolve uma Promise)
                 }).then(function (resposta) {
+                    // resposta.ok é true quando o status é 200 a 299 (o UPDATE deu certo)
                     if (resposta.ok) {
+                        // Atualiza o localStorage para as outras páginas já usarem os dados novos
                         localStorage.NICK_USUARIO = nick;
                         localStorage.EMAIL_USUARIO = email;
                         localStorage.ELO_USUARIO = elo;
@@ -331,8 +343,9 @@
                         div_mensagem.className = 'mensagem sucesso';
                         div_mensagem.innerHTML = 'Perfil salvo com sucesso!';
                     } else {
-                        // Lê o erro que o banco mandou para mostrar a mensagem certa
+                        // Status de erro (400 ou 500): resposta.text() lê a mensagem que o controller mandou (erro.sqlMessage)
                         resposta.text().then(function (erro) {
+                            // 'Duplicate' vem do MySQL quando o e-mail já é de outra conta (a coluna email é UNIQUE)
                             if (erro.includes('Duplicate')) {
                                 div_mensagem.innerHTML = 'Esse e-mail já está sendo usado por outra conta.';
                             } else {
@@ -340,6 +353,7 @@
                             }
                         });
                     }
+                // .catch: só roda quando nem deu para falar com o servidor (servidor desligado ou sem rede)
                 }).catch(function () {
                     div_mensagem.innerHTML = 'Não foi possível conectar ao servidor.';
                 });
@@ -348,10 +362,18 @@
 
         function excluirConta() {
             if (confirm('Tem certeza que quer excluir sua conta? Não dá para desfazer.')) {
+                // `/usuarios/deletar/${id}`: o id de quem está logado vai na URL e o controller lê com req.params.idUsuario
                 fetch(`/usuarios/deletar/${localStorage.ID_USUARIO}`, {
+                    // DELETE: método usado para APAGAR um registro
+                    // Não precisa de body nem headers: o id na URL já basta
+                    // O controller apaga primeiro as Lendas (usuario_lenda) e depois o jogador (usuario),
+                    // porque a FOREIGN KEY não deixa apagar o jogador enquanto ele tiver Lendas ligadas
                     method: "DELETE"
+                // .then: roda quando o servidor responde
                 }).then(function (resposta) {
+                    // resposta.ok é true quando o status é 200 a 299 (os dois DELETE deram certo)
                     if (resposta.ok) {
+                        // Apaga os dados do login do navegador, porque a conta não existe mais
                         localStorage.clear();
                         alert('Sua conta foi excluída.');
                         window.location = 'index.html';

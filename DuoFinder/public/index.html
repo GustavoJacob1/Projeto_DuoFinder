@@ -146,10 +146,15 @@
     <script>
         b_lendas.innerHTML = todasLendas.length;
 
-        // O id 0 não existe no banco, então a lista volta com todos os jogadores
+        // fetch sem method: o padrão é GET, usado para BUSCAR dados (não manda body)
+        // "/usuarios/listar/0": o 0 vai na URL e o controller lê com req.params.idUsuario
+        // O model faz SELECT ... WHERE u.id <> 0. O id 0 não existe no banco, então a lista volta com todos os jogadores
         fetch('/usuarios/listar/0').then(function (resposta) {
+            // resposta.ok é true quando o status é 200 a 299
             if (resposta.ok) {
+                // resposta.json(): transforma o texto JSON da resposta em um vetor de jogadores
                 resposta.json().then(function (lista) {
+                    // lista.length = quantos jogadores existem no banco
                     b_jogadores.innerHTML = lista.length;
                 });
             }
