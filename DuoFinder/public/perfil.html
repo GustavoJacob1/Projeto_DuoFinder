@@ -214,22 +214,24 @@
             ul_criterios.innerHTML = '';
 
             let diferenca = jogador.elo - meuElo;
-            let textoDiferenca = diferenca;
-
-            if (diferenca > 0) {
-                textoDiferenca = `+${diferenca}`;
-            }
-
             let distancia = diferenca;
 
             if (distancia < 0) {
                 distancia = distancia * -1;
             }
 
+            let textoDiferenca = 'mesmo Elo que você';
+
+            if (diferenca > 0) {
+                textoDiferenca = `${distancia} de Elo acima de você`;
+            } else if (diferenca < 0) {
+                textoDiferenca = `${distancia} de Elo abaixo de você`;
+            }
+
             if (distancia <= 150) {
-                ul_criterios.innerHTML += `<li><span class="sim">✔</span> Diferença de ${textoDiferenca} de Elo (você tem ${meuElo})</li>`;
+                ul_criterios.innerHTML += `<li><span class="sim">✔</span> Elo próximo: ${textoDiferenca} (você tem ${meuElo})</li>`;
             } else {
-                ul_criterios.innerHTML += `<li><span class="nao">✖</span> Diferença de ${textoDiferenca} de Elo, mais de 150 (você tem ${meuElo})</li>`;
+                ul_criterios.innerHTML += `<li><span class="nao">✖</span> Elo distante: ${textoDiferenca}, mais de 150 de diferença (você tem ${meuElo})</li>`;
             }
 
             if (jogador.regiao == minhaRegiao) {
