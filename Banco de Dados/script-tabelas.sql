@@ -1,45 +1,47 @@
+DROP DATABASE IF EXISTS duofinder;
+
 CREATE DATABASE duofinder;
 
 USE duofinder;
 
 CREATE TABLE regiao (
-	id INT PRIMARY KEY AUTO_INCREMENT,
-	sigla VARCHAR(4) NOT NULL UNIQUE,
-	nome VARCHAR(30) NOT NULL
+id INT PRIMARY KEY AUTO_INCREMENT,
+sigla VARCHAR(4) NOT NULL UNIQUE,
+nome VARCHAR(30) NOT NULL
 );
 
 CREATE TABLE usuario (
-	id INT PRIMARY KEY AUTO_INCREMENT,
-	nick VARCHAR(16) NOT NULL,
-	email VARCHAR(50) NOT NULL UNIQUE,
-	senha VARCHAR(50) NOT NULL,
-	elo INT NOT NULL,
-	fk_regiao INT NOT NULL,
-	discord VARCHAR(40) DEFAULT '',
-	mostrar_discord VARCHAR(3) DEFAULT 'sim',
-	horario VARCHAR(10) NOT NULL,
-	bio VARCHAR(200) DEFAULT '',
-	data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP,
-	CONSTRAINT fk_usuario_regiao FOREIGN KEY (fk_regiao) REFERENCES regiao(id),
-	CONSTRAINT chk_elo CHECK (elo BETWEEN 200 AND 3000),
-	CONSTRAINT chk_horario CHECK (horario IN ('Manhã', 'Tarde', 'Noite', 'Madrugada')),
-	CONSTRAINT chk_mostrar_discord CHECK (mostrar_discord IN ('sim', 'nao'))
+id INT PRIMARY KEY AUTO_INCREMENT,
+nick VARCHAR(16) NOT NULL,
+email VARCHAR(50) NOT NULL UNIQUE,
+senha VARCHAR(50) NOT NULL,
+elo INT NOT NULL,
+fk_regiao INT NOT NULL,
+discord VARCHAR(40) DEFAULT '',
+mostrar_discord VARCHAR(3) DEFAULT 'sim',
+horario VARCHAR(10) NOT NULL,
+bio VARCHAR(200) DEFAULT '',
+data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT fk_usuario_regiao FOREIGN KEY (fk_regiao) REFERENCES regiao(id),
+CONSTRAINT chk_elo CHECK (elo BETWEEN 200 AND 3000),
+CONSTRAINT chk_horario CHECK (horario IN ('Manhã', 'Tarde', 'Noite', 'Madrugada')),
+CONSTRAINT chk_mostrar_discord CHECK (mostrar_discord IN ('sim', 'nao'))
 );
 
 CREATE TABLE lenda (
-	id INT PRIMARY KEY AUTO_INCREMENT,
-	nome VARCHAR(20) NOT NULL UNIQUE
+id INT PRIMARY KEY AUTO_INCREMENT,
+nome VARCHAR(20) NOT NULL UNIQUE
 );
 
 CREATE TABLE usuario_lenda (
-	fk_usuario INT,
-	fk_lenda INT,
-	ordem INT NOT NULL,
-	PRIMARY KEY (fk_usuario, fk_lenda),
-	CONSTRAINT fk_ul_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id),
-	CONSTRAINT fk_ul_lenda FOREIGN KEY (fk_lenda) REFERENCES lenda(id),
-	CONSTRAINT chk_ordem CHECK (ordem BETWEEN 1 AND 3),
-	CONSTRAINT uq_usuario_ordem UNIQUE (fk_usuario, ordem)
+fk_usuario INT,
+fk_lenda INT,
+ordem INT NOT NULL,
+PRIMARY KEY (fk_usuario, fk_lenda),
+CONSTRAINT fk_ul_usuario FOREIGN KEY (fk_usuario) REFERENCES usuario(id),
+CONSTRAINT fk_ul_lenda FOREIGN KEY (fk_lenda) REFERENCES lenda(id),
+CONSTRAINT chk_ordem CHECK (ordem BETWEEN 1 AND 3),
+CONSTRAINT uq_usuario_ordem UNIQUE (fk_usuario, ordem)
 );
 
 INSERT INTO regiao (sigla, nome) VALUES
