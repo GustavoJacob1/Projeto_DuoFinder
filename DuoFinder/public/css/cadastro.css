@@ -413,6 +413,18 @@ a:hover {
     margin: 8px 0 18px;
 }
 
+.topo-formulario {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.botao-exemplo {
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #8EA8D2;
+}
+
 .formulario-grande hr {
     border: none;
     border-top: 1px solid #24447E;

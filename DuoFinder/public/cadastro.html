@@ -39,7 +39,10 @@
         </div>
 
         <div class="card formulario-grande">
-            <h2>1. Dados da conta</h2>
+            <div class="topo-formulario">
+                <h2>1. Dados da conta</h2>
+                <button class="botao botao-simples botao-exemplo" onclick="preencherExemplo()">Preencher exemplo</button>
+            </div>
             <div class="duas-colunas">
                 <div class="campo">
                     <label for="ipt_nick">Nickname no jogo</label>
@@ -207,6 +210,19 @@
             let classe = divisao.toLowerCase();
 
             span_divisao.innerHTML = `<span class="divisao ${classe}">${divisao}</span>`;
+        }
+
+        function preencherExemplo() {
+            ipt_nick.value = 'teste';
+            ipt_email.value = 'teste@email.com';
+            ipt_senha.value = 'teste123';
+            ipt_confirmacao.value = 'teste123';
+            ipt_elo.value = 2200;
+            ipt_discord.value = 'teste.bh';
+            div_mensagem.innerHTML = '';
+
+            // Atualiza a divisão embaixo do Elo, igual quando a pessoa digita
+            mostrarDivisao();
         }
 
         function cadastrar() {
